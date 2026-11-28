@@ -1,0 +1,12 @@
+[
+ {
+  "id": 1,
+  "posicion": 3,
+  "digito": 0,
+  "registrada_tras_concurso": 37008,
+  "registrada_el": "2026-11-28",
+  "ventana_descubrimiento": 1000,
+  "p_descubrimiento": 0.00015180980811196128,
+  "exceso_descubrimiento": 0.45
+ }
+]
