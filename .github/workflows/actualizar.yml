@@ -8,9 +8,15 @@ name: Actualizar TRIS Lab
 
 on:
   schedule:
-    # CDMX = UTC-6 todo el año. El CSV oficial se regenera ~06:00 CDMX.
-    - cron: "20 13 * * *"   # 07:20 CDMX: corrida principal
+    # CDMX = UTC-6 todo el año. El CSV oficial se regenera ~06:00 CDMX; la página
+    # oficial de resultados publica cada sorteo durante el día.
+    - cron: "20 13 * * *"   # 07:20 CDMX: corrida principal (sella los 5 sorteos del día)
     - cron: "35 17 * * *"   # 11:35 CDMX: respaldo antes del sorteo de las 13:00
+    - cron: "20 20 * * *"   # 14:20 CDMX: incorpora el de 13:00 y re-sella el de 15:00
+    - cron: "20 22 * * *"   # 16:20 CDMX: incorpora el de 15:00 y re-sella el de 17:00
+    - cron: "20 0 * * *"    # 18:20 CDMX: incorpora el de 17:00 y re-sella el de 19:00
+    - cron: "35 2 * * *"    # 20:35 CDMX: incorpora el de 19:00 y re-sella el de 21:15
+    - cron: "10 4 * * *"    # 22:10 CDMX: incorpora el de 21:15 y califica el día
   workflow_dispatch:
 
 permissions:
@@ -59,6 +65,10 @@ jobs:
         working-directory: motor
         run: |
           python main_diario.py --modo importar --descargar
+          # Resultados del día (página oficial). Si falla o discrepa del CSV, se
+          # sigue solo con el CSV: nunca se sobrescribe un resultado.
+          python main_diario.py --modo laboratorio --accion intradia \
+            || echo "::warning::Resultados intradía no disponibles o en conflicto; se usa solo el CSV."
           python main_diario.py --modo laboratorio --accion diario \
             --estado-dir ../estado --salida ../sitio/datos
 
